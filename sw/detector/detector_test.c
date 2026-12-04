@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cam_accel.h"
 #include "detector.h"
 
 static int failures;
@@ -84,6 +85,33 @@ int main(int argc, char **argv)
     d.p.roi[3] = 0.5;
     det_find_markers(&d, img, &o);
     expect(o.body_n == 100 && o.foot_n == 0, "ROI membatasi pencarian");
+
+    /* driver akselerator: nilai register harus sama dengan CFG_RESET di cam_accel.vhd
+     * (parameter bawaan 320x240) dan dengan tools/ref_cam_accel.py */
+    {
+        det_t d2;
+        det_init(&d2, &p, 320, 240);
+        uint32_t w[6];
+        cam_accel_cfg_words(&d2, w);
+        expect(w[0] == 0x140u && w[1] == 0x01400000u && w[2] == 0x00F00000u &&
+               w[3] == 0x2236u && w[4] == 0xDECAu && w[5] == 0x28000384u,
+               "cam_accel: nilai register bawaan = CFG_RESET VHDL");
+        const uint32_t res[6] = {58, 797, 696, 48, 1608, 1560};   /* kasus 0 ref_cam_accel.py */
+        det_obs_t ho;
+        cam_accel_obs_from_results(res, &ho);
+        expect(ho.body_n == 58 && ho.foot_n == 48 && fabs(ho.body_y - 696.0 / 58) < 1e-12 &&
+               fabs(ho.foot_x - 1608.0 / 48) < 1e-12, "cam_accel: hasil -> det_obs_t");
+
+        /* simulasi register akselerator di memori biasa */
+        static volatile uint32_t fake[16];
+        fake[CAMA_ID / 4] = CAMA_ID_VALUE;
+        expect(cam_accel_configure(fake, &d2) == 0 && fake[CAMA_FRAME / 4] == 0x140u,
+               "cam_accel: configure menulis register");
+        fake[CAMA_STATUS / 4] = 0;
+        expect(cam_accel_wait(fake, 10) == -1, "cam_accel: wait timeout bila tidak done");
+        fake[CAMA_STATUS / 4] = CAMA_STATUS_DONE;
+        expect(cam_accel_wait(fake, 10) == 0, "cam_accel: wait selesai saat done");
+    }
 
     printf(failures ? "%d GAGAL\n" : "SEMUA PASS\n", failures);
     return failures ? 1 : 0;

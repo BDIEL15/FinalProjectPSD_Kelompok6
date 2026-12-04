@@ -42,8 +42,9 @@ $(BSIM): $(BSIM_SRC) game.h regs.h render_regs.h $(PLATFORM)/platform.h
 	$(CC) $(CFLAGS) -DBOARD_SIM -o $@ $(BSIM_SRC)
 
 # detektor lompatan (inti murni) + uji
-$(DETTEST): $(DETECTOR)/detector_test.c $(DETECTOR)/detector.c $(DETECTOR)/detector.h
-	$(CC) $(CFLAGS) -o $@ $(DETECTOR)/detector_test.c $(DETECTOR)/detector.c $(LDLIBS)
+$(DETTEST): $(DETECTOR)/detector_test.c $(DETECTOR)/detector.c $(DETECTOR)/detector.h \
+            $(DETECTOR)/cam_accel.c $(DETECTOR)/cam_accel.h
+	$(CC) $(CFLAGS) -o $@ $(DETECTOR)/detector_test.c $(DETECTOR)/detector.c $(DETECTOR)/cam_accel.c $(LDLIBS)
 
 # game untuk board Linux: loop main.c + platform_linux.c + detektor webcam (V4L2, thread).
 # gnu99 (bukan c99 ketat): butuh clock_nanosleep/usleep dan <linux/videodev2.h>.
@@ -67,6 +68,7 @@ check: pc
 	./$(DETTEST)
 	$(PYTHON) ../../tools/detector_lib.py --selftest
 	$(PYTHON) ../../tools/detector_compare.py
+	$(PYTHON) ../../tools/ref_cam_accel.py --selftest
 
 # Lewat Python agar jalan di PowerShell (tanpa rm) maupun Linux/WSL.
 clean:

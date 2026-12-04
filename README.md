@@ -6,6 +6,7 @@ Final project PSD: game bergaya Flappy Bird di Zybo Z7. Kontrolnya lompatan pema
 - Rencana teknis: [docs/PLAN-JUMP-TO-FLAP.md](docs/PLAN-JUMP-TO-FLAP.md)
 - **Pembagian tugas 5 orang + kontrak antarmuka:** [docs/tugas/README.md](docs/tugas/README.md) ([A](docs/tugas/tugasA.md), [B](docs/tugas/tugasB.md), [C](docs/tugas/tugasC.md), [D](docs/tugas/tugasD.md), [E](docs/tugas/tugasE.md))
 - Checklist minggu 1 jalur A (Linux + webcam): [docs/MINGGU-1-CHECKLIST-A.md](docs/MINGGU-1-CHECKLIST-A.md)
+- **Akselerator input kamera (VHDL, `cam_accel`):** [hw/README-CAM-ACCEL.md](hw/README-CAM-ACCEL.md)
 - **Pasang Linux + detektor webcam (kode siap, langkah di board):** [docs/PASANG-LINUX-WEBCAM.md](docs/PASANG-LINUX-WEBCAM.md)
 
 > **HDL final: VHDL di `hw/vhdl/`** (lulus simulasi GHDL). File Verilog di `hw/rtl/` dan `sim/*.v` adalah acuan lama dan tidak dipakai build.

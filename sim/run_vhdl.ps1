@@ -40,7 +40,8 @@ $optional = @(
     'hw/vhdl/render/renderer.vhd',
     'hw/vhdl/render/top_render_test.vhd',
     'hw/vhdl/system/gfx_axi_regs.vhd',
-    'hw/vhdl/system/gfx_top.vhd'
+    'hw/vhdl/system/gfx_top.vhd',
+    'hw/vhdl/camera/cam_accel.vhd'
 )
 $sources += $optional | Where-Object { Test-Path $_ }
 $benches = Get-ChildItem sim/vhdl/tb_*.vhd | ForEach-Object { "sim/vhdl/$($_.Name)" }
@@ -52,7 +53,7 @@ foreach ($f in $sources + $benches) {
     & ghdl -a @ghdl $f
     if ($LASTEXITCODE) { throw "analisis $f gagal" }
 }
-foreach ($top in 'top_hdmi_test', 'top_render_test', 'gfx_top') {
+foreach ($top in 'top_hdmi_test', 'top_render_test', 'gfx_top', 'cam_accel') {
     if ($sources -match "/$top\.vhd$") {
         & ghdl -e @ghdl $top
         if ($LASTEXITCODE) { throw "elaborasi $top gagal" }
@@ -115,6 +116,15 @@ if ((Want 'axi') -and (Test-Path sim/vhdl/tb_axi_regs.vhd)) {
     Write-Host '== tb_axi_regs ==' -ForegroundColor Cyan
     $o = Run-Bench 'tb_axi_regs'
     if (-not ($o -match 'TB_AXI_REGS PASS')) { $fail = $true }
+}
+
+if ((Want 'cam') -and (Test-Path sim/vhdl/tb_cam_accel.vhd)) {
+    Write-Host '== tb_cam_accel vs tools/ref_cam_accel.py ==' -ForegroundColor Cyan
+    python tools/ref_cam_accel.py --selftest
+    if ($LASTEXITCODE) { $fail = $true }
+    python tools/ref_cam_accel.py --gen sim/out/cam_cfg.txt sim/out/cam_stim.txt sim/out/cam_exp.txt
+    $o = Run-Bench 'tb_cam_accel' @('-gCFG=sim/out/cam_cfg.txt', '-gSTIM=sim/out/cam_stim.txt', '-gEXPECT=sim/out/cam_exp.txt')
+    if (-not ($o -match 'TB_CAM_ACCEL PASS')) { $fail = $true }
 }
 
 if ($fail) { Write-Host 'SIMULASI VHDL: ADA YANG GAGAL' -ForegroundColor Red; exit 1 }
