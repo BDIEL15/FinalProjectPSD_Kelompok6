@@ -1,0 +1,20 @@
+# Autostart game saat boot. Pasang lewat sw/linux/install.sh.
+[Unit]
+Description=Jump-to-Flap (game + detektor webcam)
+After=local-fs.target
+
+[Service]
+ExecStartPre=/opt/jump-to-flap/load_bitstream.sh /opt/jump-to-flap/system_wrapper.bit.bin
+ExecStart=/opt/jump-to-flap/jump_to_flap
+Restart=on-failure
+RestartSec=2
+# Dibaca main(): lihat sw/platform/platform_linux.c dan sw/detector/detector_cam.c
+Environment=JTF_CAMERA=/dev/video0
+Environment=JTF_CAM_SIZE=320x240
+Environment=JTF_BODY_RGB=0,255,0
+Environment=JTF_FOOT_RGB=255,0,255
+# Environment=JTF_DEBUG=1
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+# Vivado
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+.Xil/
+*.jou
+*.log
+*.str
+vivado_proj/
+
+# Simulasi
+sim/out/
+*.vvp
+*.vcd
+
+# Python
+__pycache__/
+*.pyc
+
+# Game C (hasil build)
+sw/game/game_trace
+sw/game/game_trace.exe
+*.o
+sw/game/game_regs
+sw/game/game_regs.exe
+sw/game/out/
+
+# Vivado / Vitis (hasil build skrip)
+hw/out/
+sw/vitis_ws/
+.Xil/
+*.backup.jou
+*.backup.log
+sim/out/
+sw/game/board_sim
+sw/game/board_sim.exe
+nlviewcommon.logfile
+sw/game/detector_test
+sw/game/detector_test.exe
+sw/game/jump_to_flap
+sw/game/jump_to_flap.exe
